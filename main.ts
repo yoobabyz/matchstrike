@@ -1,7 +1,7 @@
 // MATCHSTRIKE — Deterministic submission entrypoint (Node 22, standard library only).
 // Copies game/ and screenshots/ into /output (or MAKEFUN_OUTPUT_DIR) and writes dossier.json.
 
-import { chmodSync, copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildDossier } from './vendor/makefun-game.ts';
 
@@ -33,20 +33,22 @@ function copyTreeDeterministic(srcDir: string, dstDir: string): void {
     if (st.isDirectory()) {
       copyTreeDeterministic(srcPath, dstPath);
     } else if (st.isFile()) {
-      copyFileSync(srcPath, dstPath);
+      writeFileSync(dstPath, readFileSync(srcPath), { mode: 0o644 });
       chmodSync(dstPath, 0o644);
     }
   }
 }
 
 function main(): void {
-  mkdirSync(OUTPUT_DIR, { recursive: true, mode: 0o755 });
-  chmodSync(OUTPUT_DIR, 0o755);
+  process.umask(0o022);
+  if (!existsSync(OUTPUT_DIR)) {
+    mkdirSync(OUTPUT_DIR, { recursive: true, mode: 0o755 });
+  }
 
   const outGame = join(OUTPUT_DIR, 'game');
   const outShots = join(OUTPUT_DIR, 'screenshots');
-  rmSync(outGame, { recursive: true, force: true });
-  rmSync(outShots, { recursive: true, force: true });
+  if (existsSync(outGame)) rmSync(outGame, { recursive: true, force: true });
+  if (existsSync(outShots)) rmSync(outShots, { recursive: true, force: true });
 
   copyTreeDeterministic(join(REPO_ROOT, 'game'), outGame);
   copyTreeDeterministic(join(REPO_ROOT, 'screenshots'), outShots);
