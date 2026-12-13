@@ -1,19 +1,26 @@
-// 20 Hand-Authored Branching Workshop & Kiosk Events, 3 Acts, and 3 Proof Ascensions.
+// 24 Hand-Authored Branching Workshop & Kiosk Events, 3 Acts, and 10 Proof Ascensions.
 
 const ACT_DEFINITIONS = [
-  { index: 1, roman: 'I', name: 'THE CHIPBOARD KIOSK', subtitle: 'Pinewood Crates & Street Printers', floors: 15, skyTint: '#1E456E' },
-  { index: 2, roman: 'II', name: 'PHOSPHORUS FOUNDRY', subtitle: 'Dipping Vats & Sulfur Kilns', floors: 15, skyTint: '#7D442B' },
-  { index: 3, roman: 'III', name: 'GRAND PHILLUMENY PRESS', subtitle: 'Master 4-Color Silkscreen Hall', floors: 15, skyTint: '#2B6E53' },
+  { index: 1, roman: 'I', name: 'THE CHIPBOARD KIOSK', subtitle: 'Pinewood Crates & Street Printers', floors: 15, skyTint: '#1E4C7A' },
+  { index: 2, roman: 'II', name: 'PHOSPHORUS FOUNDRY', subtitle: 'Dipping Vats & Sulfur Kilns', floors: 15, skyTint: '#84452B' },
+  { index: 3, roman: 'III', name: 'GRAND PHILLUMENY PRESS', subtitle: 'Master 4-Color Silkscreen Hall', floors: 15, skyTint: '#2A7256' },
 ];
 
 const ASCENSION_DEFINITIONS = [
   { level: 0, name: 'PROOF I (STANDARD)', foeHpMult: 1.0, foeDmgBonus: 0, startGold: 95, desc: 'Standard factory run across all 3 Acts.' },
-  { level: 1, name: 'PROOF II (HOT PRESS)', foeHpMult: 1.15, foeDmgBonus: 1, startGold: 85, desc: 'Foes have +15% HP and +1 Attack damage.' },
-  { level: 2, name: 'PROOF III (MASTER EDITION)', foeHpMult: 1.3, foeDmgBonus: 2, startGold: 75, desc: 'Foes have +30% HP, +2 Attack, and deadlier elites.' },
+  { level: 1, name: 'PROOF II (HOT PRESS)', foeHpMult: 1.08, foeDmgBonus: 1, startGold: 90, desc: 'Foes +8% HP and +1 Attack damage.' },
+  { level: 2, name: 'PROOF III (SULFUR DRAFT)', foeHpMult: 1.14, foeDmgBonus: 1, startGold: 85, desc: 'Foes +14% HP and +1 Attack damage.' },
+  { level: 3, name: 'PROOF IV (RED PHOSPHOR)', foeHpMult: 1.20, foeDmgBonus: 2, startGold: 80, desc: 'Foes +20% HP and +2 Attack damage.' },
+  { level: 4, name: 'PROOF V (KILN LOCK)', foeHpMult: 1.26, foeDmgBonus: 2, startGold: 75, desc: 'Foes +26% HP and +2 Attack damage.' },
+  { level: 5, name: 'PROOF VI (DOUBLE INK)', foeHpMult: 1.32, foeDmgBonus: 3, startGold: 70, desc: 'Foes +32% HP and +3 Attack damage.' },
+  { level: 6, name: 'PROOF VII (IRON PLATE)', foeHpMult: 1.38, foeDmgBonus: 3, startGold: 65, desc: 'Foes +38% HP and +3 Attack damage.' },
+  { level: 7, name: 'PROOF VIII (OVERSTRIKE)', foeHpMult: 1.44, foeDmgBonus: 4, startGold: 60, desc: 'Foes +44% HP and +4 Attack damage.' },
+  { level: 8, name: 'PROOF IX (FLASHPOINT)', foeHpMult: 1.50, foeDmgBonus: 4, startGold: 55, desc: 'Foes +50% HP and +4 Attack damage.' },
+  { level: 9, name: 'PROOF X (GRAND MASTER)', foeHpMult: 1.58, foeDmgBonus: 5, startGold: 50, desc: 'Ultimate Master Edition challenge.' },
 ];
 
 const EVENT_CATALOG = [
-  { id: 'street_collector', title: 'The Phillumeny Collector', body: 'A monocled collector inspects your matchbooks beside a sunlit kiosk.', choices: [
+  { id: 'street_collector', title: 'The Phillumeny Collector', body: 'A monocled collector inspects your matchbooks beside a gaslit kiosk.', choices: [
     { label: 'Trade 45 Gold for a Rare Relic', goldDelta: -45, grantRelic: 'rare', desc: '-45G -> Random Rare Relic' },
     { label: 'Sell a duplicate card (+55 Gold)', goldDelta: 55, removeWeakest: true, desc: 'Remove 1 Starter card, +55G' },
     { label: 'Decline politely (+12 HP rest)', heal: 12, desc: 'Heal 12 HP' },
@@ -100,5 +107,21 @@ const EVENT_CATALOG = [
     { label: 'Claim a Master Relic (-12 HP, Rare Relic)', hpDelta: -12, grantRelic: 'rare', desc: '-12 HP -> Rare Relic' },
     { label: 'Take gold leaf (+90 Gold)', goldDelta: 90, desc: '+90 Gold' },
     { label: 'Recover strength (Heal 28 HP)', heal: 28, desc: 'Heal 28 HP' },
+  ] },
+  { id: 'apothecary_tin_rack', title: 'Tin-Elixir Rack', body: 'A brass shelf holds sealed Match-Tin potions beside glowing phosphorus jars.', choices: [
+    { label: 'Take 2 Match-Tin Potions (-25G)', goldDelta: -25, grantPotions: 2, desc: '-25G -> +2 Potions' },
+    { label: 'Claim 1 Free Potion (+10 HP)', grantPotions: 1, heal: 10, desc: '+1 Potion & Heal 10 HP' },
+  ] },
+  { id: 'ink_mixer_vat', title: 'Prussian Ink Vat', body: 'Deep sapphire silkscreen ink swirls slowly inside a copper mixing drum.', choices: [
+    { label: 'Coat your armor (+10 Max HP, -5 HP)', maxHpDelta: 10, hpDelta: -5, desc: '+10 Max HP, -5 HP' },
+    { label: 'Draft a Tin & Flint Uncommon', grantCardArch: 'flint', grantRarity: 'uncommon', desc: '+1 Tin & Flint card' },
+  ] },
+  { id: 'gaslamp_clocktower', title: 'Gaslamp Clocktower', body: 'High above the factory courtyard, brass gears tick beside a lantern perch.', choices: [
+    { label: 'Take the Oil Flask (+1 Potion, +35G)', grantPotions: 1, goldDelta: 35, desc: '+1 Potion & +35G' },
+    { label: 'Rest beneath the warm lamp (+20 HP)', heal: 20, desc: 'Heal 20 HP' },
+  ] },
+  { id: 'master_box_maker', title: 'Master Box-Maker', body: 'A veteran craftsman offers to re-cut your matchbox strip with fresh grit.', choices: [
+    { label: 'Upgrade 1 Card & Heal 10 HP', upgradeOne: true, heal: 10, desc: 'Upgrade 1 Deck Card & +10 HP' },
+    { label: 'Sell spare chipboard (+60 Gold)', goldDelta: 60, desc: '+60 Gold' },
   ] },
 ];

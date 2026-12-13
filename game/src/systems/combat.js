@@ -1,29 +1,31 @@
-// Deterministic Combat Simulation Engine (Draw/Discard/Reshuffle, Energy, Intents, Striker Strip, Relics).
+// Deterministic Combat Engine — Deck/Draw/Reshuffle, Keywords (Retain/Innate/Exhaust), Potions, Relics & Intents.
 
-const CombatSystem = (() => {
-  let uidCounter = 1;
+class CombatEngine {
+  constructor() {
+    this.uidCounter = 1;
+  }
 
-  function makeCardInstance(cardId, upgraded) {
+  makeCardInstance(cardId, upgraded) {
     const def = CARD_BY_ID[cardId];
     if (!def) throw new Error(`Unknown card id: ${cardId}`);
-    uidCounter += 1;
+    this.uidCounter += 1;
     return {
       ...def,
-      uid: `c_${uidCounter}`,
+      uid: `c_${this.uidCounter}`,
       upgraded: Boolean(upgraded),
       lit: false,
     };
   }
 
-  function createEnemyInstance(enemyId, slotIndex, totalEnemies, ascension, rng) {
+  createEnemyInstance(enemyId, slotIndex, totalEnemies, ascension, rng) {
     const def = ENEMY_BY_ID[enemyId];
     if (!def) throw new Error(`Unknown enemy id: ${enemyId}`);
     const hpMult = ascension ? ascension.foeHpMult : 1.0;
     const maxHp = Math.max(8, Math.round(def.hp * hpMult));
     const slots = totalEnemies === 1
-      ? [{ x: 930, y: 296, scale: 1.05 }]
+      ? [{ x: 930, y: 296, scale: 1.08 }]
       : totalEnemies === 2
-        ? [{ x: 842, y: 298, scale: 0.98 }, { x: 1110, y: 280, scale: 0.92 }]
+        ? [{ x: 842, y: 298, scale: 1.0 }, { x: 1106, y: 280, scale: 0.94 }]
         : [{ x: 760, y: 300, scale: 0.92 }, { x: 960, y: 284, scale: 0.88 }, { x: 1142, y: 294, scale: 0.90 }];
     const pos = slots[Math.min(slotIndex, slots.length - 1)];
     return {
@@ -47,12 +49,12 @@ const CombatSystem = (() => {
     };
   }
 
-  function currentEnemyMove(enemy) {
+  currentEnemyMove(enemy) {
     return enemy.moves[enemy.moveIndex % enemy.moves.length];
   }
 
-  function buildIntentView(combat, enemy) {
-    const move = currentEnemyMove(enemy);
+  buildIntentView(combat, enemy) {
+    const move = this.currentEnemyMove(enemy);
     const dmg = StrikerMechanic.computeEnemyIntentDamage(combat, enemy, move);
     if (move.type === 'defend_attack') {
       return { type: 'defend_attack', block: move.block || 0, damage: dmg, text: `${move.block}+${dmg}` };
@@ -76,50 +78,43 @@ const CombatSystem = (() => {
     return { type: 'curse', damage: dmg, hits: dmg > 0 ? 1 : 0, text: dmg > 0 ? `${dmg}+ASH` : 'CURSE', sub: move.sub || 'SOOT' };
   }
 
-  function spawnPopup(combat, x, y, text, color, opts) {
+  spawnPopup(combat, x, y, text, color, opts) {
     if (!combat.popups) combat.popups = [];
     combat.popups.push({
-      x,
-      y,
-      text,
+      x, y, text,
       color: color || PALETTE.vermilion,
       size: (opts && opts.size) || 24,
       burst: Boolean(opts && opts.burst),
-      badge: Boolean(opts && opts.badge),
-      icon: opts && opts.icon,
-      bg: opts && opts.bg,
       ttl: (opts && opts.ttl) || 1.15,
       vy: (opts && opts.vy) !== undefined ? opts.vy : -28,
       rot: (opts && opts.rot) || 0,
     });
   }
 
-  function spawnSparks(combat, x, y, count, color) {
+  spawnSparks(combat, x, y, count, color) {
     if (!combat.sparks) combat.sparks = [];
     for (let i = 0; i < count; i += 1) {
       const a = combat.rng.next() * Math.PI * 2;
       const spd = 65 + combat.rng.next() * 145;
       combat.sparks.push({
-        x,
-        y,
+        x, y,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd - 30,
         len: 7 + combat.rng.next() * 6,
         w: 2.2 + combat.rng.next() * 1.4,
         angle: a,
-        color: color || (i % 2 === 0 ? PALETTE.ochre : PALETTE.vermilion),
+        color: color || (i % 2 === 0 ? PALETTE.ochreLight : PALETTE.vermilionBright),
         ttl: 0.45 + combat.rng.next() * 0.35,
       });
     }
   }
 
-  function drawCards(combat, count) {
+  drawCards(combat, count) {
     let drawn = 0;
     for (let i = 0; i < count; i += 1) {
       if (combat.hand.length >= 10) break;
       if (combat.drawPile.length === 0) {
         if (combat.discardPile.length === 0) break;
-        // Reshuffle discard pile cleanly into draw pile (extinguished)
         const reshuffled = combat.rng.shuffle(combat.discardPile.map((c) => ({ ...c, lit: false })));
         combat.drawPile.push(...reshuffled);
         combat.discardPile = [];
@@ -135,7 +130,7 @@ const CombatSystem = (() => {
     return drawn;
   }
 
-  function igniteRandomCards(combat, count) {
+  igniteRandomCards(combat, count) {
     let litDone = 0;
     for (let i = 0; i < count; i += 1) {
       const candidates = combat.hand.filter((c) => !c.lit && !c.noIgnite && c.archetype !== 'curse');
@@ -149,7 +144,7 @@ const CombatSystem = (() => {
     return litDone;
   }
 
-  function snuffLitCards(combat, maxCount) {
+  snuffLitCards(combat, maxCount) {
     let snuffed = 0;
     for (const c of combat.hand) {
       if (c.lit) {
@@ -161,12 +156,12 @@ const CombatSystem = (() => {
     if (snuffed > 0) {
       const gain = snuffed * StrikerMechanic.snuffBlockPerLit(combat);
       combat.hero.block += gain;
-      spawnPopup(combat, combat.hero.x + 12, combat.hero.y - 96, `+${gain} SNUFF BLK`, PALETTE.blue, { size: 18 });
+      this.spawnPopup(combat, combat.hero.x + 12, combat.hero.y - 96, `+${gain} SNUFF BLK`, PALETTE.blueSoft, { size: 18 });
     }
     return snuffed;
   }
 
-  function dealDamageToEnemy(combat, enemy, rawAmount) {
+  dealDamageToEnemy(combat, enemy, rawAmount) {
     if (!enemy || !enemy.alive || rawAmount <= 0) return 0;
     let remaining = rawAmount;
     if (enemy.block > 0) {
@@ -178,10 +173,10 @@ const CombatSystem = (() => {
       enemy.hp = Math.max(0, enemy.hp - remaining);
       enemy.recoil = 14;
       combat.totalDamageDealt += remaining;
-      spawnPopup(combat, enemy.x - 16, enemy.y - 68, `-${remaining}!`, PALETTE.vermilion, { size: 28, burst: remaining >= 14 });
-      spawnSparks(combat, enemy.x - 20, enemy.y - 20, remaining >= 14 ? 10 : 5);
+      this.spawnPopup(combat, enemy.x - 16, enemy.y - 68, `-${remaining}!`, PALETTE.vermilionBright, { size: 28, burst: remaining >= 14 });
+      this.spawnSparks(combat, enemy.x - 20, enemy.y - 20, remaining >= 14 ? 12 : 6);
     } else {
-      spawnPopup(combat, enemy.x - 10, enemy.y - 60, 'BLOCKED', PALETTE.blue, { size: 18 });
+      this.spawnPopup(combat, enemy.x - 10, enemy.y - 60, 'BLOCKED', PALETTE.blueSoft, { size: 18 });
     }
     if (enemy.hp <= 0) {
       enemy.alive = false;
@@ -190,7 +185,7 @@ const CombatSystem = (() => {
     return remaining;
   }
 
-  function dealDamageToHero(combat, rawAmount, ignoreBlock) {
+  dealDamageToHero(combat, rawAmount, ignoreBlock) {
     if (rawAmount <= 0 || combat.outcome) return 0;
     let remaining = rawAmount;
     if (!ignoreBlock && combat.hero.block > 0) {
@@ -201,32 +196,32 @@ const CombatSystem = (() => {
     if (remaining > 0) {
       combat.hero.hp = Math.max(0, combat.hero.hp - remaining);
       combat.shakeTime = 0.22;
-      spawnPopup(combat, combat.hero.x, combat.hero.y - 78, `-${remaining}`, PALETTE.vermilion, { size: 26, burst: remaining >= 10 });
+      this.spawnPopup(combat, combat.hero.x, combat.hero.y - 78, `-${remaining}`, PALETTE.vermilionBright, { size: 26, burst: remaining >= 10 });
     } else {
-      spawnPopup(combat, combat.hero.x, combat.hero.y - 78, 'BLOCKED!', PALETTE.blue, { size: 19 });
+      this.spawnPopup(combat, combat.hero.x, combat.hero.y - 78, 'BLOCKED!', PALETTE.blueSoft, { size: 19 });
     }
-    if (combat.hero.hp <= 0) {
-      combat.outcome = 'defeat';
-    }
+    if (combat.hero.hp <= 0) combat.outcome = 'defeat';
     return remaining;
   }
 
-  function advanceStrikerNotch(combat, delta) {
+  advanceStrikerNotch(combat, delta) {
     if (!delta || delta <= 0) return;
     const next = combat.strikerNotches + delta;
     if (next > StrikerMechanic.MAX_NOTCHES) {
-      // OVERSTRIKE BACKFIRE!
       combat.strikerNotches = 0;
       combat.backfiresTriggered += 1;
-      dealDamageToHero(combat, StrikerMechanic.OVERSTRIKE_SELF_DMG, true);
-      spawnPopup(combat, 640, 154, `OVERSTRIKE! -${StrikerMechanic.OVERSTRIKE_SELF_DMG} HP`, PALETTE.vermilion, { size: 22, burst: true });
+      this.dealDamageToHero(combat, StrikerMechanic.OVERSTRIKE_SELF_DMG, true);
+      this.spawnPopup(combat, 640, 154, `OVERSTRIKE! -${StrikerMechanic.OVERSTRIKE_SELF_DMG} HP`, PALETTE.vermilionBright, { size: 22, burst: true });
       if (typeof MatchAudio !== 'undefined') MatchAudio.play('backfire');
     } else {
       combat.strikerNotches = next;
+      if (StrikerMechanic.hasRelic(combat, 'kiosk_bell')) {
+        combat.hero.block += 2 * delta;
+      }
     }
   }
 
-  function checkVictory(combat) {
+  checkVictory(combat) {
     if (combat.outcome) return;
     if (combat.enemies.every((e) => !e.alive)) {
       combat.outcome = 'victory';
@@ -237,36 +232,35 @@ const CombatSystem = (() => {
     }
   }
 
-  function startTurn(combat) {
+  startTurn(combat) {
     combat.turn += 1;
+    combat.cardsPlayedThisTurn = 0;
     combat.flareRefundUsed = false;
 
-    // Retain up to 6 Block with Cobalt Stencil, otherwise clear Block
     if (StrikerMechanic.hasRelic(combat, 'cobalt_stencil')) {
       combat.hero.block = Math.min(6, combat.hero.block);
     } else {
       combat.hero.block = 0;
     }
-    if (combat.hero.plated > 0) {
-      combat.hero.block += combat.hero.plated;
+    if (combat.hero.plated > 0) combat.hero.block += combat.hero.plated;
+    if (combat.turn === 1 && StrikerMechanic.hasRelic(combat, 'royal_press_seal')) {
+      combat.hero.block += 4;
     }
 
-    // Energy refresh (+ banked next-turn energy)
-    combat.energy = combat.maxEnergy + (combat.nextTurnEnergy || 0);
+    combat.energy = combat.maxEnergy + (combat.nextTurnEnergy || 0) + (combat.turn === 1 && StrikerMechanic.hasRelic(combat, 'royal_press_seal') ? 1 : 0);
     combat.nextTurnEnergy = 0;
 
-    // Draw hand (5 base, +1 turn 1 with Dry Cedar Box, +1 if Strip 0 with Loupe)
     let drawCount = 5;
     if (combat.turn === 1 && StrikerMechanic.hasRelic(combat, 'dry_cedar_box')) drawCount += 1;
     if (combat.strikerNotches === 0 && StrikerMechanic.hasRelic(combat, 'printmakers_loupe')) drawCount += 1;
-    drawCards(combat, drawCount);
+    this.drawCards(combat, drawCount);
 
     if (combat.turn === 1 && (StrikerMechanic.hasRelic(combat, 'tinder_ribbon') || StrikerMechanic.hasRelic(combat, 'four_color_crown'))) {
-      igniteRandomCards(combat, 1);
+      this.igniteRandomCards(combat, 1);
     }
   }
 
-  function createCombat(runState, enemyIds, encounterKind) {
+  createCombat(runState, enemyIds, encounterKind) {
     const rng = runState.rng.fork(`combat_${runState.act}_${runState.room}_${runState.battlesWon}`);
     const relicIds = runState.relics.map((r) => r.id);
     const hasBonusEnergy = relicIds.some((id) =>
@@ -274,12 +268,16 @@ const CombatSystem = (() => {
     );
     const maxEnergy = 3 + (hasBonusEnergy ? 1 : 0);
 
-    const deckInstances = runState.deck.map((c) => makeCardInstance(c.id, c.upgraded));
-    const drawPile = rng.shuffle(deckInstances);
+    const deckInstances = runState.deck.map((c) => this.makeCardInstance(c.id, c.upgraded));
+    const innates = deckInstances.filter((c) => c.innate);
+    const nonInnates = rng.shuffle(deckInstances.filter((c) => !c.innate));
+    // Push innates to top of stack (end of array) so Turn 1 draws them!
+    const drawPile = [...nonInnates, ...innates];
 
     const enemies = enemyIds.map((id, idx) =>
-      createEnemyInstance(id, idx, enemyIds.length, runState.ascension, rng)
+      this.createEnemyInstance(id, idx, enemyIds.length, runState.ascension, rng)
     );
+    const heroCls = runState.heroClass || HERO_CLASSES[0];
 
     const combat = {
       rng,
@@ -303,7 +301,7 @@ const CombatSystem = (() => {
       discardPile: [],
       exhaustPile: [],
       hero: {
-        name: 'MASTER MATCHMAKER',
+        name: heroCls.name,
         x: 204,
         y: 294,
         hp: runState.hp,
@@ -322,20 +320,20 @@ const CombatSystem = (() => {
       selectedEnemyIndex: 0,
       attacksPlayed: 0,
       skillsPlayed: 0,
+      cardsPlayedThisTurn: 0,
       flaresTriggered: 0,
       backfiresTriggered: 0,
       reshuffleCount: 0,
       totalDamageDealt: 0,
       bestSingleHit: 0,
       flareRefundUsed: false,
-      outcome: null, // null | 'victory' | 'defeat'
+      outcome: null,
       popups: [],
       sparks: [],
       shakeTime: 0,
-      lastLog: 'Battle started — strike the strip to build Flare!',
+      lastLog: 'Strike cards to heat the Strip, then cash out with Flare!',
     };
 
-    // Start-of-combat relic hooks
     if (StrikerMechanic.hasRelic(combat, 'brass_flint_wheel')) combat.strikerNotches = Math.min(5, combat.strikerNotches + 1);
     if (StrikerMechanic.hasRelic(combat, 'imperial_matchbox')) {
       combat.strikerNotches = Math.min(5, combat.strikerNotches + 2);
@@ -344,50 +342,95 @@ const CombatSystem = (() => {
     if (StrikerMechanic.hasRelic(combat, 'grand_striker_board')) combat.strikerNotches = Math.min(5, combat.strikerNotches + 2);
     if (StrikerMechanic.hasRelic(combat, 'chipboard_sleeve')) combat.hero.block += 6;
     if (StrikerMechanic.hasRelic(combat, 'copper_rivet')) combat.hero.plated += 1;
+    if (StrikerMechanic.hasRelic(combat, 'wardens_tin_seal')) combat.hero.plated += 2;
     if (StrikerMechanic.hasRelic(combat, 'sovereign_tin_vault')) combat.hero.plated += 3;
     if (StrikerMechanic.hasRelic(combat, 'bellows_pin')) combat.hero.spark += 1;
     if (StrikerMechanic.hasRelic(combat, 'brass_thimble')) combat.hero.thorns += 2;
-    if (StrikerMechanic.hasRelic(combat, 'phosphor_vial')) {
+    if (StrikerMechanic.hasRelic(combat, 'phosphor_vial') || StrikerMechanic.hasRelic(combat, 'foundry_stoker_pin')) {
       for (const e of combat.enemies) e.scorch += 3;
     }
     if (StrikerMechanic.hasRelic(combat, 'brimstone_bell')) {
       for (const e of combat.enemies) e.vuln += 1;
     }
 
-    startTurn(combat);
+    this.startTurn(combat);
     return combat;
   }
 
-  function firstLivingEnemyIndex(combat) {
+  firstLivingEnemyIndex(combat) {
     return combat.enemies.findIndex((e) => e.alive);
   }
 
-  function canPlayCard(combat, handIndex) {
+  canPlayCard(combat, handIndex) {
     if (!combat || combat.outcome) return false;
     const card = combat.hand[handIndex];
-    if (!card) return false;
+    if (!card || card.unplayable) return false;
     return card.cost <= combat.energy;
   }
 
-  function playCard(combat, handIndex, targetEnemyIndex) {
-    if (!canPlayCard(combat, handIndex)) return false;
+  usePotion(combat, runState, slotIndex) {
+    if (!combat || combat.outcome || !runState.potions) return false;
+    const potion = runState.potions[slotIndex];
+    if (!potion) return false;
+    runState.potions.splice(slotIndex, 1);
+
+    if (potion.effect === 'dmg_all') {
+      for (const foe of combat.enemies) {
+        if (foe.alive) this.dealDamageToEnemy(combat, foe, potion.amount);
+      }
+    } else if (potion.effect === 'heal') {
+      combat.hero.hp = Math.min(combat.hero.maxHp, combat.hero.hp + potion.amount);
+      this.spawnPopup(combat, combat.hero.x, combat.hero.y - 80, `+${potion.amount} HP`, PALETTE.greenSoft, { size: 20 });
+    } else if (potion.effect === 'notch') {
+      combat.strikerNotches = Math.min(StrikerMechanic.MAX_NOTCHES, combat.strikerNotches + potion.amount);
+    } else if (potion.effect === 'snuff_block') {
+      combat.hero.block += potion.amount;
+      this.snuffLitCards(combat, 0);
+    } else if (potion.effect === 'energy_draw') {
+      combat.energy += potion.amount;
+      this.drawCards(combat, 2);
+    } else if (potion.effect === 'scorch_all') {
+      for (const foe of combat.enemies) {
+        if (foe.alive) {
+          foe.scorch += potion.amount;
+          foe.vuln += 2;
+        }
+      }
+    } else if (potion.effect === 'spark') {
+      combat.hero.spark += potion.amount;
+    } else if (potion.effect === 'draw') {
+      this.drawCards(combat, potion.amount);
+    } else if (potion.effect === 'plated') {
+      combat.hero.plated += potion.amount;
+    } else if (potion.effect === 'ignite_energy') {
+      this.igniteRandomCards(combat, potion.amount);
+      combat.energy += 1;
+    }
+
+    if (typeof MatchAudio !== 'undefined') MatchAudio.play('potion');
+    combat.lastLog = `Used ${potion.name}!`;
+    this.checkVictory(combat);
+    return true;
+  }
+
+  playCard(combat, handIndex, targetEnemyIndex) {
+    if (!this.canPlayCard(combat, handIndex)) return false;
     const card = combat.hand[handIndex];
     let targetIdx = targetEnemyIndex;
     if (targetIdx === undefined || targetIdx < 0 || !combat.enemies[targetIdx] || !combat.enemies[targetIdx].alive) {
-      targetIdx = firstLivingEnemyIndex(combat);
+      targetIdx = this.firstLivingEnemyIndex(combat);
     }
     const targetEnemy = targetIdx >= 0 ? combat.enemies[targetIdx] : null;
     if (card.target === 'enemy' && !targetEnemy) return false;
 
-    // Pay energy and remove card from hand before draw/ignite effects
     combat.energy -= card.cost;
     combat.hand.splice(handIndex, 1);
     combat.selectedCardIndex = -1;
+    combat.cardsPlayedThisTurn += 1;
 
     const livingEnemies = combat.enemies.filter((e) => e.alive);
     const isFlare = Boolean(card.isFlare);
 
-    // Execute Attack / Damage
     if (card.damage || card.damageFromBlock) {
       const hits = card.hits || 1;
       const targets = card.target === 'all' ? livingEnemies : (targetEnemy ? [targetEnemy] : []);
@@ -396,16 +439,15 @@ const CombatSystem = (() => {
         for (const foe of targets) {
           if (!foe.alive) continue;
           const dmg = StrikerMechanic.computeCardDamage(combat, card, foe);
-          dealDamageToEnemy(combat, foe, dmg);
+          this.dealDamageToEnemy(combat, foe, dmg);
           totalLanded += dmg;
         }
       }
       if (totalLanded > combat.bestSingleHit) combat.bestSingleHit = totalLanded;
       combat.hero.lunge = 18;
       combat.attacksPlayed += 1;
-
       if (StrikerMechanic.hasRelic(combat, 'press_counter') && combat.attacksPlayed % 3 === 0) {
-        advanceStrikerNotch(combat, 1);
+        this.advanceStrikerNotch(combat, 1);
       }
       if (typeof MatchAudio !== 'undefined') MatchAudio.play(isFlare ? 'flare' : 'strike');
     } else if (card.type === 'Skill') {
@@ -418,18 +460,16 @@ const CombatSystem = (() => {
       if (typeof MatchAudio !== 'undefined') MatchAudio.play('card');
     }
 
-    // Block gain
     const blk = StrikerMechanic.computeCardBlock(combat, card);
     if (blk > 0) {
       combat.hero.block += blk;
-      spawnPopup(combat, combat.hero.x - 10, combat.hero.y - 84, `+${blk} BLK`, PALETTE.blue, { size: 19 });
+      this.spawnPopup(combat, combat.hero.x - 10, combat.hero.y - 84, `+${blk} BLK`, PALETTE.blueSoft, { size: 19 });
     }
     if (card.doubleBlock && combat.hero.block > 0) {
       combat.hero.block *= 2;
-      spawnPopup(combat, combat.hero.x - 10, combat.hero.y - 84, `×2 BLK (${combat.hero.block})`, PALETTE.blue, { size: 20 });
+      this.spawnPopup(combat, combat.hero.x - 10, combat.hero.y - 84, `×2 BLK`, PALETTE.blueSoft, { size: 20 });
     }
 
-    // Flare cash-out & reset Strip + Relic payoffs
     if (isFlare) {
       combat.flaresTriggered += 1;
       combat.strikerNotches = 0;
@@ -439,25 +479,15 @@ const CombatSystem = (() => {
       }
       if (StrikerMechanic.hasRelic(combat, 'kiln_keystone')) {
         for (const foe of combat.enemies) {
-          if (foe.alive) dealDamageToEnemy(combat, foe, 8);
+          if (foe.alive) this.dealDamageToEnemy(combat, foe, 8);
         }
       }
     }
 
-    // Snuff Lit cards (safe extinguish + block!)
-    if (card.snuffLit) {
-      snuffLitCards(combat, card.id === 'brass_lid' ? 1 : 0);
-    }
+    if (card.snuffLit) this.snuffLitCards(combat, card.id === 'brass_lid' ? 1 : 0);
+    if (card.setNotch) combat.strikerNotches = Math.min(StrikerMechanic.MAX_NOTCHES, card.setNotch);
+    if (card.notch) this.advanceStrikerNotch(combat, card.notch);
 
-    // Advance or set Striker Strip
-    if (card.setNotch) {
-      combat.strikerNotches = Math.min(StrikerMechanic.MAX_NOTCHES, card.setNotch);
-    }
-    if (card.notch) {
-      advanceStrikerNotch(combat, card.notch);
-    }
-
-    // Status applications (Scorch / Vuln / Weak)
     const applyStatusTargets = card.target === 'all' ? livingEnemies : (targetEnemy ? [targetEnemy] : []);
     if (card.scorch) {
       const extra = StrikerMechanic.hasRelic(combat, 'sulfur_press') ? 2 : 0;
@@ -472,26 +502,17 @@ const CombatSystem = (() => {
         if (foe.alive) foe.scorch += card.scorchAll + extra;
       }
     }
-    if (card.doubleScorch && targetEnemy && targetEnemy.alive) {
-      targetEnemy.scorch *= 2;
-    }
+    if (card.doubleScorch && targetEnemy && targetEnemy.alive) targetEnemy.scorch *= 2;
     if (card.vuln) {
-      for (const foe of applyStatusTargets) {
-        if (foe.alive) foe.vuln += card.vuln;
-      }
+      for (const foe of applyStatusTargets) if (foe.alive) foe.vuln += card.vuln;
     }
     if (card.weak) {
-      for (const foe of applyStatusTargets) {
-        if (foe.alive) foe.weak += card.weak;
-      }
+      for (const foe of applyStatusTargets) if (foe.alive) foe.weak += card.weak;
     }
     if (card.weakAll) {
-      for (const foe of livingEnemies) {
-        if (foe.alive) foe.weak += card.weakAll;
-      }
+      for (const foe of livingEnemies) if (foe.alive) foe.weak += card.weakAll;
     }
 
-    // Hero buffs & resources
     if (card.spark) combat.hero.spark += card.spark;
     if (card.plated) combat.hero.plated += card.plated;
     if (card.thorns) combat.hero.thorns += card.thorns;
@@ -508,64 +529,62 @@ const CombatSystem = (() => {
       combat.hand = kept;
     }
 
-    if (card.draw) drawCards(combat, card.draw);
-    if (card.drawIfHot && combat.strikerNotches >= 3) drawCards(combat, card.drawIfHot);
-    if (card.ignite) igniteRandomCards(combat, card.ignite);
-
-    // Discard or Exhaust played card
-    card.lit = false;
-    if (card.exhaust || card.type === 'Power') {
-      combat.exhaustPile.push(card);
-    } else {
-      combat.discardPile.push(card);
+    if (card.draw) this.drawCards(combat, card.draw);
+    if (card.drawIfHot && combat.strikerNotches >= 3) this.drawCards(combat, card.drawIfHot);
+    if (card.ignite) this.igniteRandomCards(combat, card.ignite);
+    if (StrikerMechanic.hasRelic(combat, 'copper_bellows') && combat.cardsPlayedThisTurn === 2) {
+      this.igniteRandomCards(combat, 1);
     }
+
+    card.lit = false;
+    if (card.exhaust || card.type === 'Power') combat.exhaustPile.push(card);
+    else combat.discardPile.push(card);
 
     combat.lastLog = `Played ${card.name}.`;
     if (combat.selectedEnemyIndex < 0 || !combat.enemies[combat.selectedEnemyIndex] || !combat.enemies[combat.selectedEnemyIndex].alive) {
-      combat.selectedEnemyIndex = Math.max(0, firstLivingEnemyIndex(combat));
+      combat.selectedEnemyIndex = Math.max(0, this.firstLivingEnemyIndex(combat));
     }
-    checkVictory(combat);
+    this.checkVictory(combat);
     return true;
   }
 
-  function endTurn(combat) {
+  endTurn(combat) {
     if (!combat || combat.outcome) return;
     combat.selectedCardIndex = -1;
 
-    // 1. Check Unplayed LIT cards -> BACKFIRE risk!
+    // 1. Unplayed LIT cards trigger BACKFIRE risk!
     const litCards = combat.hand.filter((c) => c.lit);
     if (litCards.length > 0) {
       const selfDmg = litCards.length * StrikerMechanic.backfireDamagePerLit(combat);
       combat.backfiresTriggered += 1;
-      dealDamageToHero(combat, selfDmg, true);
-      spawnPopup(combat, 640, 152, `BACKFIRE! -${selfDmg} HP`, PALETTE.vermilion, { size: 22, burst: true });
+      this.dealDamageToHero(combat, selfDmg, true);
+      this.spawnPopup(combat, 640, 152, `BACKFIRE! -${selfDmg} HP`, PALETTE.vermilionBright, { size: 22, burst: true });
       if (!StrikerMechanic.hasRelic(combat, 'velvet_snuff_cap')) {
         for (let i = 0; i < litCards.length; i += 1) {
-          combat.discardPile.push(makeCardInstance('ash_clinker', false));
+          combat.discardPile.push(this.makeCardInstance('ash_clinker', false));
         }
       }
       if (typeof MatchAudio !== 'undefined') MatchAudio.play('backfire');
     }
 
-    // 2. Check Sulfur Fume curses unplayed in hand
+    // 2. Keep RETAIN cards in hand; discard the rest (triggering Sulfur Fume if unplayed)
+    const retained = [];
     for (const c of combat.hand) {
-      if (c.endTurnSelfDmg && !combat.outcome) {
-        dealDamageToHero(combat, c.endTurnSelfDmg, true);
-      }
+      if (c.endTurnSelfDmg && !combat.outcome) this.dealDamageToHero(combat, c.endTurnSelfDmg, true);
       c.lit = false;
-      combat.discardPile.push(c);
+      if (c.retain) retained.push(c);
+      else combat.discardPile.push(c);
     }
-    combat.hand = [];
+    combat.hand = retained;
     if (combat.outcome) return;
 
-    // 3. Snapshot exact displayed enemy intents BEFORE enemy phase so debuffs applied mid-phase never break intent parity!
+    // 3. Snapshot exact displayed enemy intents BEFORE enemy phase (100% intent parity!)
     const plannedMoves = combat.enemies.map((foe) => {
-      const move = currentEnemyMove(foe);
+      const move = this.currentEnemyMove(foe);
       const dmg = StrikerMechanic.computeEnemyIntentDamage(combat, foe, move);
       return { foe, move, dmg };
     });
 
-    // Enemy Scorch ticks & Enemy Turns (exact intent damage ALWAYS matches displayed intent!)
     const pendingHeroVuln = [];
     const pendingHeroWeak = [];
     for (const plan of plannedMoves) {
@@ -573,50 +592,42 @@ const CombatSystem = (() => {
       if (!foe.alive || combat.outcome) continue;
 
       if (foe.scorch > 0) {
-        dealDamageToEnemy(combat, foe, foe.scorch);
+        this.dealDamageToEnemy(combat, foe, foe.scorch);
         foe.scorch = Math.max(0, foe.scorch - 1);
       }
       if (!foe.alive) continue;
 
       foe.block = foe.plated > 0 ? foe.plated : 0;
       const hits = move.type === 'multi' ? (move.hits || 2) : (dmg > 0 ? 1 : 0);
+      if (move.block) foe.block += move.block;
+      if (move.spark) foe.spark += move.spark;
 
-      if (move.block) {
-        foe.block += move.block;
-      }
-      if (move.spark) {
-        foe.spark += move.spark;
-      }
       for (let h = 0; h < hits; h += 1) {
         if (combat.outcome) break;
-        dealDamageToHero(combat, dmg, false);
+        this.dealDamageToHero(combat, dmg, false);
         if (combat.hero.thorns > 0 && foe.alive) {
-          dealDamageToEnemy(combat, foe, combat.hero.thorns);
+          this.dealDamageToEnemy(combat, foe, combat.hero.thorns);
         }
       }
       if (move.vuln && !combat.outcome) pendingHeroVuln.push(move.vuln);
       if (move.weak && !combat.outcome) pendingHeroWeak.push(move.weak);
-      if (move.curseId && !combat.outcome) {
-        combat.discardPile.push(makeCardInstance(move.curseId, false));
-      }
+      if (move.curseId && !combat.outcome) combat.discardPile.push(this.makeCardInstance(move.curseId, false));
 
       if (foe.vuln > 0) foe.vuln -= 1;
       if (foe.weak > 0) foe.weak -= 1;
       foe.moveIndex += 1;
     }
 
-    // 4. Decay existing hero debuffs, then apply newly inflicted enemy debuffs for next turn
     if (combat.hero.vuln > 0) combat.hero.vuln -= 1;
     if (combat.hero.weak > 0) combat.hero.weak -= 1;
     for (const v of pendingHeroVuln) combat.hero.vuln += v;
     for (const w of pendingHeroWeak) combat.hero.weak += w;
-    checkVictory(combat);
-    if (!combat.outcome) {
-      startTurn(combat);
-    }
+
+    this.checkVictory(combat);
+    if (!combat.outcome) this.startTurn(combat);
   }
 
-  function updateVisuals(combat, dt) {
+  updateVisuals(combat, dt) {
     if (!combat) return;
     if (combat.hero.lunge > 0) combat.hero.lunge = Math.max(0, combat.hero.lunge - dt * 52);
     if (combat.shakeTime > 0) combat.shakeTime = Math.max(0, combat.shakeTime - dt);
@@ -640,15 +651,6 @@ const CombatSystem = (() => {
       combat.sparks = combat.sparks.filter((s) => s.ttl > 0);
     }
   }
+}
 
-  return {
-    makeCardInstance,
-    createCombat,
-    buildIntentView,
-    canPlayCard,
-    playCard,
-    endTurn,
-    updateVisuals,
-    firstLivingEnemyIndex,
-  };
-})();
+const CombatSystem = new CombatEngine();

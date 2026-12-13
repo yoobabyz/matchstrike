@@ -1,29 +1,31 @@
-// Offline Web Audio Synthesizer for MATCHSTRIKE (zero external audio files, starts on first user input).
+// Offline Web Audio Synthesizer for MATCHSTRIKE (match strike hiss, flare blast, tin shield, backfire).
 
-const MatchAudio = (() => {
-  let ctx = null;
-  let muted = false;
+class MatchAudioSynth {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
 
-  function ensureContext() {
-    if (muted) return null;
-    if (!ctx && typeof window !== 'undefined') {
+  ensureContext() {
+    if (this.muted) return null;
+    if (!this.ctx && typeof window !== 'undefined') {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) {
         try {
-          ctx = new Ctx();
+          this.ctx = new Ctx();
         } catch {
-          ctx = null;
+          this.ctx = null;
         }
       }
     }
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
     }
-    return ctx;
+    return this.ctx;
   }
 
-  function playNoise(duration, filterFreq, gainPeak, q) {
-    const ac = ensureContext();
+  playNoise(duration, filterFreq, gainPeak, q) {
+    const ac = this.ensureContext();
     if (!ac) return;
     const len = Math.floor(ac.sampleRate * duration);
     const buf = ac.createBuffer(1, len, ac.sampleRate);
@@ -46,8 +48,8 @@ const MatchAudio = (() => {
     src.start();
   }
 
-  function playTone(type, startFreq, endFreq, duration, gainPeak) {
-    const ac = ensureContext();
+  playTone(type, startFreq, endFreq, duration, gainPeak) {
+    const ac = this.ensureContext();
     if (!ac) return;
     const osc = ac.createOscillator();
     const gain = ac.createGain();
@@ -62,41 +64,44 @@ const MatchAudio = (() => {
     osc.stop(ac.currentTime + duration + 0.01);
   }
 
-  function play(kind) {
-    if (muted) return;
+  play(kind) {
+    if (this.muted) return;
     if (kind === 'strike') {
-      playNoise(0.11, 2400, 0.14, 1.8);
-      playTone('triangle', 520, 180, 0.12, 0.13);
+      this.playNoise(0.11, 2400, 0.14, 1.8);
+      this.playTone('triangle', 520, 180, 0.12, 0.13);
     } else if (kind === 'flare') {
-      playNoise(0.28, 950, 0.24, 0.9);
-      playTone('sawtooth', 320, 62, 0.32, 0.16);
-      playTone('triangle', 640, 220, 0.22, 0.12);
+      this.playNoise(0.28, 950, 0.24, 0.9);
+      this.playTone('sawtooth', 320, 62, 0.32, 0.16);
+      this.playTone('triangle', 640, 220, 0.22, 0.12);
     } else if (kind === 'block') {
-      playTone('square', 440, 310, 0.11, 0.09);
-      playTone('triangle', 880, 660, 0.14, 0.08);
+      this.playTone('square', 440, 310, 0.11, 0.09);
+      this.playTone('triangle', 880, 660, 0.14, 0.08);
+    } else if (kind === 'potion') {
+      this.playTone('sine', 520, 880, 0.14, 0.11);
+      this.playNoise(0.09, 1800, 0.08, 2.0);
     } else if (kind === 'backfire') {
-      playNoise(0.22, 600, 0.18, 1.2);
-      playTone('sawtooth', 170, 75, 0.24, 0.14);
+      this.playNoise(0.22, 600, 0.18, 1.2);
+      this.playTone('sawtooth', 170, 75, 0.24, 0.14);
     } else if (kind === 'card') {
-      playNoise(0.05, 3200, 0.07, 2.2);
-      playTone('sine', 420, 580, 0.05, 0.06);
+      this.playNoise(0.05, 3200, 0.07, 2.2);
+      this.playTone('sine', 420, 580, 0.05, 0.06);
     } else if (kind === 'victory') {
-      playTone('triangle', 440, 554, 0.18, 0.11);
-      setTimeout(() => playTone('triangle', 554, 659, 0.18, 0.11), 110);
-      setTimeout(() => playTone('triangle', 659, 880, 0.30, 0.13), 220);
+      this.playTone('triangle', 440, 554, 0.18, 0.11);
+      setTimeout(() => this.playTone('triangle', 554, 659, 0.18, 0.11), 110);
+      setTimeout(() => this.playTone('triangle', 659, 880, 0.30, 0.13), 220);
     } else {
-      playTone('sine', 500, 620, 0.06, 0.06);
+      this.playTone('sine', 500, 620, 0.06, 0.06);
     }
   }
 
-  function toggleMute() {
-    muted = !muted;
-    return muted;
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
   }
 
-  function isMuted() {
-    return muted;
+  isMuted() {
+    return this.muted;
   }
+}
 
-  return { play, toggleMute, isMuted };
-})();
+const MatchAudio = new MatchAudioSynth();
