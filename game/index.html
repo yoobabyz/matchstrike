@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATCHSTRIKE — Roguelike Deckbuilder</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23E03B2A'/><circle cx='16' cy='16' r='8' fill='%23EBB428'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="stage-shell">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="MATCHSTRIKE Roguelike Deckbuilder"></canvas>
+  </main>
+  <script src="src/engine/rng.js"></script>
+  <script src="src/engine/audio.js"></script>
+  <script src="src/data/palette.js"></script>
+  <script src="src/data/cards.js"></script>
+  <script src="src/data/relics.js"></script>
+  <script src="src/data/enemies.js"></script>
+  <script src="src/data/events.js"></script>
+  <script src="src/systems/mechanic.js"></script>
+  <script src="src/systems/combat.js"></script>
+  <script src="src/systems/map.js"></script>
+  <script src="src/systems/run.js"></script>
+  <script src="src/render/art.js"></script>
+  <script src="src/render/battle.js"></script>
+  <script src="src/render/screens.js"></script>
+  <script src="src/ui/input.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

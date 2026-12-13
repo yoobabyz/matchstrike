@@ -1,0 +1,6 @@
+.agent/
+out/
+transcripts.tar.gz
+scratch/
+.DS_Store
+*.tmp
