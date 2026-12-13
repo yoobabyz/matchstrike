@@ -181,31 +181,15 @@ class BattleStageRenderer {
     }
     ctx.restore();
 
-    // Ornate 1934 Collector Enamel Corner Stamps (top-left & top-right of stage)
-    const drawCornerStamp = (sx, sy, line1, line2, accent) => {
-      ctx.save();
-      MatchArt.roundRectPath(ctx, sx, sy, 182, 52, 6);
-      ctx.fillStyle = 'rgba(18,24,36,0.90)';
-      ctx.fill();
-      ctx.strokeStyle = PALETTE.brass;
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      MatchArt.roundRectPath(ctx, sx + 4, sy + 4, 174, 44, 4);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.fillStyle = PALETTE.brassBright;
-      ctx.font = `bold 15px ${FONTS.display}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(line1, sx + 91, sy + 19);
-      ctx.fillStyle = PALETTE.stock;
-      ctx.font = `bold 10.5px ${FONTS.title}`;
-      ctx.fillText(line2, sx + 91, sy + 37);
-      ctx.restore();
-    };
-    drawCornerStamp(34, 72, 'SAFETY MATCHES', '★  4-COLOR PRESS · 1934  ★', PALETTE.vermilion);
-    drawCornerStamp(1064, 72, 'STRIKE ON BOX', '★  PHOSPHOR EDITION  ★', PALETTE.blueSoft);
+    // Subtle vintage 1934 phillumeny frame hallmarks tucked cleanly on outer margins
+    ctx.save();
+    ctx.fillStyle = 'rgba(216,162,60,0.72)';
+    ctx.font = `bold 10px ${FONTS.title}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('★ SAFETY MATCHES · 1934', 32, 78);
+    ctx.textAlign = 'right';
+    ctx.fillText('STRIKE ON BOX · PHOSPHOR ★', 1248, 78);
+    ctx.restore();
 
     // Layer 3: Oiled Foundry Mahogany & Wrought-Iron Stage Floor catching warm furnace reflections!
     const floorGrad = ctx.createLinearGradient(0, 368, 0, 452);
@@ -389,31 +373,27 @@ class BattleStageRenderer {
     }
   }
 
-  drawBottomColophon(ctx, leftControls) {
+  drawBottomColophon(ctx) {
     ctx.fillStyle = '#0D0B0A';
     ctx.fillRect(0, 686, 1280, 34);
     ctx.fillStyle = PALETTE.brass;
     ctx.fillRect(0, 686, 1280, 2.5);
 
     ctx.textBaseline = 'middle';
-    ctx.font = `bold 12.2px ${FONTS.title}`;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PALETTE.stock;
+    ctx.textAlign = 'center';
+    ctx.font = `bold 14px ${FONTS.display}`;
+    ctx.fillStyle = PALETTE.brassBright;
     ctx.fillText(
-      leftControls || '[1-5] PLAY CARD  ·  [Q/W] POTION  ·  [CLICK] TARGET  ·  [E] END TURN  ·  [M] MAP  ·  [D] DECK',
-      16,
+      '84 CARDS  ·  3 ARCHETYPES  ·  36 RELICS  ·  10 POTIONS  ·  3 CLASSES  ·  24 FOES  ·  6 BOSSES  ·  24 EVENTS  ·  3 ACTS  ·  10 ASCENSIONS',
+      640,
       704
     );
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = PALETTE.brassBright;
-    ctx.fillText('84 CARDS · 36 RELICS · 10 POTIONS · 3 CLASSES · 24 FOES · 6 BOSSES · 24 EVENTS · 3 ACTS · 10 ASCENSIONS', 1264, 704);
   }
 
   drawStrikerStrip(ctx, combat, pat, time) {
-    const x = 228;
-    const y = 64;
-    const w = 824;
+    const x = 192;
+    const y = 63;
+    const w = 896;
     const h = 68;
     const notches = combat.strikerNotches;
     const maxNotches = StrikerMechanic.MAX_NOTCHES;
@@ -423,12 +403,10 @@ class BattleStageRenderer {
     const backfireDmg = litCount * StrikerMechanic.backfireDamagePerLit(combat);
 
     ctx.save();
-    // Deep cast shadow behind strip plaque
     ctx.fillStyle = 'rgba(6,4,3,0.62)';
     MatchArt.roundRectPath(ctx, x + 5, y + 6, w, h, 8);
     ctx.fill();
 
-    // Brass-beveled collector's ivory & mahogany chassis
     const bodyGrad = ctx.createLinearGradient(x, y, x, y + h);
     bodyGrad.addColorStop(0, '#2B221D');
     bodyGrad.addColorStop(1, '#16110F');
@@ -439,7 +417,6 @@ class BattleStageRenderer {
     ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    // Left Status & Exact Flare Bonus Pill
     const leftGrad = ctx.createLinearGradient(x + 8, y + 8, x + 8, y + h - 8);
     if (notches >= 4) {
       leftGrad.addColorStop(0, '#FF5A32');
@@ -451,7 +428,7 @@ class BattleStageRenderer {
       leftGrad.addColorStop(0, '#2D649B');
       leftGrad.addColorStop(1, '#14304F');
     }
-    MatchArt.roundRectPath(ctx, x + 8, y + 8, 220, h - 16, 5);
+    MatchArt.roundRectPath(ctx, x + 8, y + 8, 240, h - 16, 5);
     ctx.fillStyle = leftGrad;
     ctx.fill();
     ctx.strokeStyle = PALETTE.brassBright;
@@ -461,15 +438,14 @@ class BattleStageRenderer {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFF5C2';
-    ctx.font = `bold 12px ${FONTS.title}`;
-    ctx.fillText(`STRIKER ${notches}/${maxNotches} ${notches >= 4 ? 'HOT' : 'WARM'} (+${perNotch}/NOTCH)`, x + 16, y + 22);
+    ctx.font = `bold 12.5px ${FONTS.title}`;
+    ctx.fillText(`STRIKER ${notches}/${maxNotches} ${notches >= 4 ? 'HOT' : 'WARM'} (+${perNotch}/NOTCH)`, x + 18, y + 22);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 18.5px ${FONTS.display}`;
-    ctx.fillText(`FLARE BONUS: +${flareBonus} DMG`, x + 16, y + 45);
+    ctx.font = `bold 19.5px ${FONTS.display}`;
+    ctx.fillText(`FLARE BONUS: +${flareBonus} DMG`, x + 18, y + 45);
 
-    // Center Serrated Phosphorus Grit Rail with Glowing Ember Conduit
-    const trackX = x + 236;
-    const trackW = 356;
+    const trackX = x + 258;
+    const trackW = 392;
     MatchArt.roundRectPath(ctx, trackX, y + 9, trackW, h - 18, 6);
     ctx.fillStyle = pat.strikerGrit;
     ctx.fill();
@@ -477,63 +453,63 @@ class BattleStageRenderer {
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
+    const stepX = 78;
     if (notches > 1) {
       ctx.strokeStyle = '#FFE478';
-      ctx.lineWidth = 5.5;
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(trackX + 38, y + 34);
-      ctx.lineTo(trackX + 38 + (Math.min(notches, 5) - 1) * 70, y + 34);
+      ctx.moveTo(trackX + 40, y + 34);
+      ctx.lineTo(trackX + 40 + (Math.min(notches, 5) - 1) * stepX, y + 34);
       ctx.stroke();
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.4;
       ctx.stroke();
     }
 
     for (let i = 1; i <= maxNotches; i += 1) {
-      const nx = trackX + 38 + (i - 1) * 70;
+      const nx = trackX + 40 + (i - 1) * stepX;
       const ny = y + 34;
       const lit = i <= notches;
       const isFlash = i === 5;
       if (lit) {
-        const g = ctx.createRadialGradient(nx, ny, 2, nx, ny, 28);
-        g.addColorStop(0, 'rgba(255,220,90,0.72)');
+        const g = ctx.createRadialGradient(nx, ny, 2, nx, ny, 30);
+        g.addColorStop(0, 'rgba(255,220,90,0.78)');
         g.addColorStop(1, 'rgba(230,61,42,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(nx, ny, 28, 0, Math.PI * 2);
+        ctx.arc(nx, ny, 30, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.beginPath();
-      ctx.moveTo(nx, ny - 18);
-      ctx.lineTo(nx + 21, ny);
-      ctx.lineTo(nx, ny + 18);
-      ctx.lineTo(nx - 21, ny);
+      ctx.moveTo(nx, ny - 19);
+      ctx.lineTo(nx + 22, ny);
+      ctx.lineTo(nx, ny + 19);
+      ctx.lineTo(nx - 22, ny);
       ctx.closePath();
       ctx.fillStyle = lit ? (isFlash ? '#FF6B38' : '#E63D2A') : isFlash ? PALETTE.brassBright : '#968775';
       ctx.fill();
       ctx.strokeStyle = PALETTE.inkDeep;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.3;
       ctx.stroke();
 
       if (lit) {
         ctx.fillStyle = '#FFF5B8';
         ctx.beginPath();
-        ctx.arc(nx, ny, 9.5, 0, Math.PI * 2);
+        ctx.arc(nx, ny, 10, 0, Math.PI * 2);
         ctx.fill();
-        MatchArt.drawMatchFlame(ctx, nx, ny - 15, 0.36, time * 5 + i);
+        MatchArt.drawMatchFlame(ctx, nx, ny - 15, 0.38, time * 5 + i);
       }
 
       ctx.fillStyle = PALETTE.inkDeep;
-      ctx.font = `bold 15px ${FONTS.display}`;
+      ctx.font = `bold 15.5px ${FONTS.display}`;
       ctx.textAlign = 'center';
       ctx.fillText(isFlash ? '★5' : String(i), nx, ny + 1);
     }
 
-    // Right Backfire Risk / Safe Monitor
-    const riskX = x + 600;
-    const riskW = 216;
+    const riskX = x + 660;
+    const riskW = 228;
     MatchArt.roundRectPath(ctx, riskX, y + 8, riskW, h - 16, 5);
-    ctx.fillStyle = litCount > 0 ? '#3B1612' : PALETTE.greenDark;
+    ctx.fillStyle = litCount > 0 ? '#4A1812' : PALETTE.greenDark;
     ctx.fill();
     ctx.strokeStyle = litCount > 0 ? PALETTE.brassBright : PALETTE.greenSoft;
     ctx.lineWidth = 1.8;
@@ -541,10 +517,10 @@ class BattleStageRenderer {
 
     ctx.textAlign = 'left';
     ctx.fillStyle = litCount > 0 ? '#FFE278' : '#D4F5E6';
-    ctx.font = `bold 12px ${FONTS.title}`;
+    ctx.font = `bold 12.2px ${FONTS.title}`;
     ctx.fillText(litCount > 0 ? `BACKFIRE RISK (${litCount} LIT)` : 'HAND EXTINGUISHED', riskX + 12, y + 22);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold 15.5px ${FONTS.title}`;
+    ctx.font = `bold 16px ${FONTS.title}`;
     ctx.fillText(litCount > 0 ? `END TURN: -${backfireDmg} HP + ASH` : 'SAFE TO END TURN', riskX + 12, y + 45);
     ctx.restore();
   }
@@ -727,71 +703,186 @@ class BattleStageRenderer {
   drawEnemyIntentPlaque(ctx, x, y, intent) {
     ctx.save();
     const isSplit = intent.type === 'defend_attack';
-    const w = isSplit ? 150 : 132;
+    const isAtk = intent.type === 'attack' || intent.type === 'multi';
+    const w = isSplit ? 156 : 140;
     const h = 44;
     const left = x - w * 0.5;
     const top = y - h * 0.5;
 
-    ctx.fillStyle = 'rgba(6,4,3,0.52)';
-    MatchArt.roundRectPath(ctx, left + 3, top + 4, w, h, 6);
+    ctx.fillStyle = 'rgba(4,4,6,0.58)';
+    MatchArt.roundRectPath(ctx, left + 3, top + 4, w, h, 8);
     ctx.fill();
 
-    MatchArt.roundRectPath(ctx, left, top, w, h, 6);
-    ctx.fillStyle = PALETTE.ivory;
+    // Bold High-Contrast Solid Silkscreen Intent Banner (pops loud at 320px & 768px!)
+    const bgGrad = ctx.createLinearGradient(left, top, left, top + h);
+    if (isAtk) {
+      bgGrad.addColorStop(0, '#E63D2A');
+      bgGrad.addColorStop(1, '#9E1A0E');
+    } else if (isSplit || intent.type === 'defend') {
+      bgGrad.addColorStop(0, '#2C6AA3');
+      bgGrad.addColorStop(1, '#143354');
+    } else {
+      bgGrad.addColorStop(0, '#D89624');
+      bgGrad.addColorStop(1, '#8C5B0E');
+    }
+    MatchArt.roundRectPath(ctx, left, top, w, h, 8);
+    ctx.fillStyle = bgGrad;
     ctx.fill();
-    ctx.strokeStyle = PALETTE.brass;
+    ctx.strokeStyle = PALETTE.brassBright;
     ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    ctx.fillStyle = intent.type === 'attack' ? PALETTE.vermilion : intent.type === 'defend_attack' || intent.type === 'defend' ? PALETTE.blue : PALETTE.ochre;
-    ctx.fillRect(left + 2, top + 2, w - 4, 7);
-
-    ctx.fillStyle = PALETTE.ivory;
+    // Pointer triangle
+    ctx.fillStyle = isAtk ? '#9E1A0E' : isSplit || intent.type === 'defend' ? '#143354' : '#8C5B0E';
     ctx.beginPath();
     ctx.moveTo(x - 7, top + h - 1);
     ctx.lineTo(x + 7, top + h - 1);
     ctx.lineTo(x, top + h + 8);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = PALETTE.brass;
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = PALETTE.brassBright;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     if (isSplit) {
-      MatchArt.drawIntentIcon(ctx, 'defend', left + 22, y + 4, 14);
-      ctx.fillStyle = PALETTE.blue;
-      ctx.font = `bold 21px ${FONTS.display}`;
+      MatchArt.drawIntentIcon(ctx, 'defend', left + 24, y, 13);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 22px ${FONTS.display}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(intent.block), left + 36, y + 5);
-      ctx.fillStyle = PALETTE.soot;
-      ctx.font = `bold 16px ${FONTS.title}`;
-      ctx.fillText('+', left + 65, y + 5);
-      MatchArt.drawIntentIcon(ctx, 'attack', left + 92, y + 4, 14);
-      ctx.fillStyle = PALETTE.vermilion;
-      ctx.font = `bold 21px ${FONTS.display}`;
-      ctx.fillText(String(intent.damage), left + 108, y + 5);
+      ctx.fillText(String(intent.block), left + 40, y + 1);
+      ctx.fillStyle = '#FFE478';
+      ctx.font = `bold 18px ${FONTS.display}`;
+      ctx.fillText('+', left + 71, y + 1);
+      MatchArt.drawIntentIcon(ctx, 'attack', left + 98, y, 13);
+      ctx.fillStyle = '#FFE478';
+      ctx.font = `bold 22px ${FONTS.display}`;
+      ctx.fillText(String(intent.damage), left + 116, y + 1);
     } else {
-      MatchArt.drawIntentIcon(ctx, intent.type, left + 22, y + 4, 14);
-      ctx.fillStyle = intent.type === 'attack' ? PALETTE.vermilion : PALETTE.ink;
-      ctx.font = `bold 23px ${FONTS.display}`;
+      MatchArt.drawIntentIcon(ctx, intent.type, left + 24, y, 14);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold 24px ${FONTS.display}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(intent.text, left + 38, y + 5);
-      ctx.fillStyle = PALETTE.soot;
-      ctx.font = `bold 10.5px ${FONTS.title}`;
-      ctx.fillText(intent.sub || '', left + 78, y + 5);
+      const mainLabel = isAtk ? `ATK ${intent.text}` : intent.text;
+      ctx.fillText(mainLabel, left + 44, y + 1);
     }
+    ctx.restore();
+  }
+
+  drawCastImpactEffect(ctx, fx) {
+    if (!fx) return;
+    ctx.save();
+    const midX = (fx.x1 + fx.x2) * 0.5;
+    const midY = Math.min(fx.y1, fx.y2) - 44;
+
+    // 1. Blazing Molten Halberd Flame-Lance Arc shooting from Hero to Enemy!
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,100,40,0.42)';
+    ctx.lineWidth = 22;
+    ctx.beginPath();
+    ctx.moveTo(fx.x1, fx.y1);
+    ctx.quadraticCurveTo(midX, midY, fx.x2, fx.y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = PALETTE.inkDeep;
+    ctx.lineWidth = 11.5;
+    ctx.stroke();
+
+    const beamGrad = ctx.createLinearGradient(fx.x1, fx.y1, fx.x2, fx.y2);
+    beamGrad.addColorStop(0, '#FFF8C8');
+    beamGrad.addColorStop(0.5, '#FF9E30');
+    beamGrad.addColorStop(1, '#E63D2A');
+    ctx.strokeStyle = beamGrad;
+    ctx.lineWidth = 7.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // 2. Tilted Flying Matchbox Card Projectile mid-flight along arc!
+    const t = 0.34;
+    const px = (1 - t) * (1 - t) * fx.x1 + 2 * (1 - t) * t * midX + t * t * fx.x2;
+    const py = (1 - t) * (1 - t) * fx.y1 + 2 * (1 - t) * t * midY + t * t * fx.y2;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-0.14);
+    MatchArt.roundRectPath(ctx, -38, -22, 76, 44, 6);
+    ctx.fillStyle = PALETTE.ivory;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.inkDeep;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.vermilion;
+    ctx.fillRect(-34, -18, 68, 12);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `bold 9.5px ${FONTS.display}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('STRIKE!', 0, -12);
+    ctx.fillStyle = PALETTE.inkDeep;
+    ctx.font = `bold 13.5px ${FONTS.display}`;
+    ctx.fillText(fx.cardLabel || 'SLASH+', 0, 8);
+    ctx.restore();
+
+    // 3. Dramatic Jagged Crimson-Gold Comic Starburst Impact right on target!
+    ctx.save();
+    ctx.translate(fx.x2, fx.y2);
+    const pts = 20;
+    ctx.beginPath();
+    for (let i = 0; i < pts; i += 1) {
+      const a = (i / pts) * Math.PI * 2 - 0.15;
+      const r = i % 2 === 0 ? 58 : 34;
+      const sx = Math.cos(a) * r * 1.18;
+      const sy = Math.sin(a) * r * 0.88;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    const burstGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, 62);
+    burstGrad.addColorStop(0, '#FFF5B8');
+    burstGrad.addColorStop(0.42, '#FF7B28');
+    burstGrad.addColorStop(1, '#C92014');
+    ctx.fillStyle = burstGrad;
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.inkDeep;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    ctx.font = `bold 36px ${FONTS.display}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = PALETTE.inkDeep;
+    ctx.strokeText(fx.dmgText, 0, -2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(fx.dmgText, 0, -2);
+
+    if (fx.subText) {
+      ctx.font = `bold 12.5px ${FONTS.display}`;
+      const sw = ctx.measureText(fx.subText).width + 22;
+      MatchArt.roundRectPath(ctx, -sw * 0.5, 30, sw, 24, 5);
+      ctx.fillStyle = '#FFE470';
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.inkDeep;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.inkDeep;
+      ctx.fillText(fx.subText, 0, 42.5);
+    }
+    ctx.restore();
     ctx.restore();
   }
 
   drawCard(ctx, card, cx, cy, angle, isLifted, pat, time, opts) {
     const scale = (opts && opts.scale) || 1;
-    const w = 166;
-    const h = 198;
+    const w = 168;
+    const h = 204;
     const arch = ARCHETYPE_COLORS[card.archetype] || ARCHETYPE_COLORS.strike;
     const lines = (opts && opts.lines) || card.lines || [];
     const playable = opts && opts.playable !== undefined ? opts.playable : true;
+    const tag = opts && opts.tag;
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -901,11 +992,26 @@ class BattleStageRenderer {
 
     // Crisp Readable Rules Text
     ctx.fillStyle = PALETTE.inkDeep;
-    ctx.font = `bold 12.8px ${FONTS.body}`;
+    ctx.font = `bold 12.6px ${FONTS.body}`;
     ctx.textAlign = 'center';
-    const startTextY = -h * 0.5 + 142;
+    const startTextY = tag ? -h * 0.5 + 140 : -h * 0.5 + 148;
     for (let i = 0; i < lines.length; i += 1) {
-      ctx.fillText(lines[i], -4, startTextY + i * 17.5);
+      ctx.fillText(lines[i], -4, startTextY + i * 16.5);
+    }
+
+    // Dynamic Colored Mechanic Consequence Pill at Bottom of Card!
+    if (tag) {
+      MatchArt.roundRectPath(ctx, -w * 0.5 + 8, h * 0.5 - 29, w - 24, 20, 4);
+      ctx.fillStyle = tag.fill;
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.inkDeep;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = tag.textColor;
+      ctx.font = `bold 10.6px ${FONTS.display}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag.text, -4, h * 0.5 - 18.5);
     }
 
     // Embossed Circular Brass Energy Cost Medallion Top-Left
@@ -1249,9 +1355,10 @@ class BattleStageRenderer {
       : CombatSystem.firstLivingEnemyIndex(combat);
     const targetFoe = livingIdx >= 0 ? combat.enemies[livingIdx] : null;
 
+    const showAimPreview = !combat.lastCastEffect;
     let previewDmg = 0;
     let targetPreview = null;
-    if (activeCard && targetFoe && (activeCard.damage || activeCard.damageFromBlock)) {
+    if (showAimPreview && activeCard && targetFoe && (activeCard.damage || activeCard.damageFromBlock)) {
       const perHit = StrikerMechanic.computeCardDamage(combat, activeCard, targetFoe);
       const hits = activeCard.hits || 1;
       previewDmg = perHit * hits;
@@ -1272,11 +1379,12 @@ class BattleStageRenderer {
     const sorted = livingEnemies.slice().sort((a, b) => a.y - b.y);
 
     const drawFoeEntry = (foe) => {
-      MatchArt.drawEnemyRig(ctx, foe.rig, foe.x, foe.y, foe, pat, time);
-      const foePrev = activeCard && (activeCard.target === 'all' || foe === targetFoe) ? previewDmg : 0;
+      const rigScale = foe.tier === 'boss' ? 1.15 : foe.y < 280 ? 1.08 : 1.12;
+      MatchArt.drawEnemyRig(ctx, foe.rig, foe.x, foe.y - 4, { ...foe, scale: rigScale }, pat, time);
+      const foePrev = showAimPreview && activeCard && (activeCard.target === 'all' || foe === targetFoe) ? previewDmg : 0;
       this.drawUnitBars(ctx, foe.x, 398, foe.tier === 'boss' ? 192 : 166, foe, false, foePrev);
       const intent = CombatSystem.buildIntentView(combat, foe);
-      const intentY = foe.y < 280 ? 156 : 172;
+      const intentY = foe.y < 280 ? 156 : 168;
       this.drawEnemyIntentPlaque(ctx, foe.x, intentY, intent);
       if (hitboxes) {
         const idx = combat.enemies.indexOf(foe);
@@ -1288,16 +1396,17 @@ class BattleStageRenderer {
       if (foe.y < 290) drawFoeEntry(foe);
     }
 
-    MatchArt.drawHeroRig(ctx, combat.hero.x, combat.hero.y, combat.hero, pat, time);
+    ctx.save();
+    ctx.translate(combat.hero.x, combat.hero.y - 6);
+    ctx.scale(1.12, 1.12);
+    MatchArt.drawHeroRig(ctx, 0, 0, combat.hero, pat, time);
+    ctx.restore();
     this.drawUnitBars(ctx, combat.hero.x + 8, 398, 154, combat.hero, true, 0);
     this.drawHeroBlockBadge(ctx, combat.hero.block);
 
     for (const foe of sorted) {
       if (foe.y >= 290) drawFoeEntry(foe);
     }
-
-    this.drawStrikerStrip(ctx, combat, pat, time);
-    this.drawLastPlayTicker(ctx, combat.lastLog);
 
     if (combat.sparks && combat.sparks.length > 0) {
       for (const s of combat.sparks) {
@@ -1314,6 +1423,14 @@ class BattleStageRenderer {
         ctx.restore();
       }
     }
+
+    if (combat.lastCastEffect) {
+      this.drawCastImpactEffect(ctx, combat.lastCastEffect);
+    }
+
+    this.drawStrikerStrip(ctx, combat, pat, time);
+    if (!combat.lastCastEffect) this.drawLastPlayTicker(ctx, combat.lastLog);
+
     if (combat.popups && combat.popups.length > 0) {
       this.drawFloatingPopups(ctx, combat.popups);
     }
@@ -1322,24 +1439,39 @@ class BattleStageRenderer {
     MatchArt.drawMatchboxPile(ctx, 94, 622, combat.drawPile.length, 'DRAW', 'draw', pat);
 
     const litCount = StrikerMechanic.countLitInHand(combat);
-    this.drawEndTurnStamp(ctx, 1184, 514, litCount);
+    this.drawEndTurnStamp(ctx, 1184, 506, litCount);
     if (hitboxes) {
-      hitboxes.push({ id: 'end_turn', x: 1116, y: 478, w: 136, h: 70 });
+      hitboxes.push({ id: 'end_turn', x: 1116, y: 470, w: 136, h: 70 });
     }
-    MatchArt.drawMatchboxPile(ctx, 1184, 622, combat.discardPile.length, 'DISCARD', 'discard', pat);
+    MatchArt.drawMatchboxPile(ctx, 1184, 602, combat.discardPile.length, 'DISCARD', 'discard', pat);
+
+    // Exhaust Pile Counter directly beneath Discard Matchbox
+    ctx.save();
+    MatchArt.roundRectPath(ctx, 1126, 646, 114, 24, 5);
+    ctx.fillStyle = '#201B18';
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.stock;
+    ctx.font = `bold 12px ${FONTS.display}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`EXHAUST · ${(combat.exhaustPile || []).length}`, 1183, 658.5);
+    ctx.restore();
 
     // Responsive Fanned Hand (up to 10 cards)
     const hand = combat.hand;
     const total = hand.length;
-    const cardSpacing = total <= 5 ? 176 : Math.max(106, Math.floor(860 / total));
+    const cardSpacing = total <= 5 ? 178 : Math.max(106, Math.floor(860 / total));
     const baseStart = 640 - ((total - 1) * cardSpacing) * 0.5;
 
     const getCardTransform = (idx) => {
       const norm = total > 1 ? (idx - (total - 1) * 0.5) / ((total - 1) * 0.5) : 0;
       const isLift = idx === activeIdx;
       const cx = baseStart + idx * cardSpacing;
-      const cy = isLift ? 536 : 556 + Math.abs(norm) * 7;
-      const rot = isLift ? 0 : norm * 0.055;
+      const cy = isLift ? 536 : 554 + Math.abs(norm) * 7;
+      const rot = isLift ? 0 : norm * 0.048;
       return { cx, cy, rot, isLift };
     };
 
@@ -1348,13 +1480,15 @@ class BattleStageRenderer {
       const t = getCardTransform(i);
       const card = hand[i];
       const lines = StrikerMechanic.formatCardLines(combat, card, targetFoe);
+      const tag = StrikerMechanic.computeCardTag(combat, card, targetFoe);
       this.drawCard(ctx, card, t.cx, t.cy, t.rot, false, pat, time, {
         lines,
+        tag,
         playable: CombatSystem.canPlayCard(combat, i),
         hotkey: i < 9 ? i + 1 : null,
       });
       if (hitboxes) {
-        hitboxes.push({ id: `card_${i}`, index: i, x: t.cx - 80, y: t.cy - 98, w: 160, h: 196 });
+        hitboxes.push({ id: `card_${i}`, index: i, x: t.cx - 82, y: t.cy - 100, w: 164, h: 202 });
       }
     }
 
@@ -1362,19 +1496,21 @@ class BattleStageRenderer {
       const t = getCardTransform(activeIdx);
       const card = hand[activeIdx];
       const lines = StrikerMechanic.formatCardLines(combat, card, targetFoe);
+      const tag = StrikerMechanic.computeCardTag(combat, card, targetFoe);
       this.drawCard(ctx, card, t.cx, t.cy, t.rot, true, pat, time, {
         lines,
+        tag,
         playable: CombatSystem.canPlayCard(combat, activeIdx),
         hotkey: activeIdx < 9 ? activeIdx + 1 : null,
       });
       if (hitboxes) {
-        hitboxes.push({ id: `card_${activeIdx}`, index: activeIdx, x: t.cx - 82, y: t.cy - 100, w: 164, h: 200 });
+        hitboxes.push({ id: `card_${activeIdx}`, index: activeIdx, x: t.cx - 84, y: t.cy - 102, w: 168, h: 204 });
       }
       if (targetPreview) {
         this.drawTargetingArc(
           ctx,
           t.cx,
-          t.cy - 100,
+          t.cy - 102,
           targetPreview.x,
           targetPreview.y,
           targetPreview.label,

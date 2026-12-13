@@ -98,10 +98,10 @@ class StrikerMechanicEngine {
     if (card.isFlare) {
       const baseOnly = (card.damage || 0) + (card.upgraded ? 3 : 0) + (combat.hero.spark || 0);
       const line1 = combat.isDraftPreview
-        ? (card.target === 'all' ? `ALL: ${baseOnly} + ${this.flarePerNotch(combat)}/Notch Flare` : `Deal ${baseOnly} + ${this.flarePerNotch(combat)}/Notch Flare`)
-        : (card.target === 'all' ? `ALL: ${baseOnly} + ${fb} Flare = ${baseOnly + fb}` : `Deal ${baseOnly} + ${fb} Flare = ${baseOnly + fb}`);
+        ? (card.target === 'all' ? `ALL: ${baseOnly} + ${this.flarePerNotch(combat)}/Notch` : `Deal ${baseOnly} + ${this.flarePerNotch(combat)}/Notch`)
+        : (card.target === 'all' ? `ALL: ${baseOnly} -> ${rawDmg} (+${fb})` : `Deal ${baseOnly} -> ${rawDmg} (+${fb})`);
       const line2 = card.snuffLit
-        ? `Snuff Lit (+${this.snuffBlockPerLit(combat)} Blk each)!`
+        ? `Snuff Lit (+${this.snuffBlockPerLit(combat)} Blk each)`
         : card.vuln
           ? `Apply ${card.vuln} Vuln. Reset Strip.`
           : card.retain
@@ -118,28 +118,30 @@ class StrikerMechanicEngine {
     const prefix = card.innate ? 'Innate. ' : card.retain ? 'Retain. ' : '';
     if (card.damage) {
       const hits = card.hits || 1;
-      const litTag = card.lit ? ' (LIT)' : '';
+      const baseD = (card.damage || 0) + (card.upgraded ? 3 : 0);
+      const dmgDisp = (card.lit && rawDmg > baseD) ? `${baseD} -> ${rawDmg}` : `${rawDmg}`;
       if (card.target === 'all') {
-        parts.push(`${prefix}Deal ${rawDmg}${hits > 1 ? `×${hits}` : ''} ALL${litTag}.`);
+        parts.push(`${prefix}Deal ${dmgDisp}${hits > 1 ? `×${hits}` : ''} ALL.`);
       } else {
-        parts.push(`${prefix}Deal ${rawDmg}${hits > 1 ? ` ×${hits}` : ' DMG'}${litTag}.`);
+        parts.push(`${prefix}Deal ${dmgDisp}${hits > 1 ? ` ×${hits}` : ' DMG'}.`);
       }
     }
     if (blk > 0 && !card.blockFromNotch) {
-      const litTag = (!card.damage && card.lit) ? ' (LIT)' : '';
-      parts.push(`${parts.length === 0 ? prefix : ''}Gain ${blk} Block${litTag}.`);
+      const baseB = (card.block || 0) + (card.upgraded ? 3 : 0);
+      const blkDisp = (card.lit && blk > baseB) ? `${baseB} -> ${blk}` : `${blk}`;
+      parts.push(`${parts.length === 0 ? prefix : ''}Gain ${blkDisp} Block.`);
     }
     if (card.blockFromNotch) parts.push(`Gain ${blk} Blk (${card.blockFromNotch}/Notch).`);
     if (card.doubleBlock) parts.push('Double your Block.');
     if (card.notch) parts.push(`Strike +${card.notch} Notch${card.notch > 1 ? 'es' : ''}.`);
     if (card.setNotch) parts.push(`Set Strip to ${card.setNotch} HOT.`);
     if (card.ignite) parts.push(`Ignite ${card.ignite} hand card${card.ignite > 1 ? 's' : ''}.`);
-    if (card.snuffLit) parts.push(`Snuff Lit (+${this.snuffBlockPerLit(combat)} Blk).`);
+    if (card.snuffLit) parts.push(`Snuff Lit (+${this.snuffBlockPerLit(combat)} Blk/Lit).`);
     if (card.scorch) {
       const sc = card.scorch + (this.hasRelic(combat, 'sulfur_press') ? 2 : 0);
       const scVal = card.lit ? Math.floor(sc * this.litMultiplier(combat)) : sc;
-      const litTag = card.lit ? ' (LIT)' : '';
-      parts.push(`Apply ${scVal} Scorch${card.target === 'all' ? ' ALL' : ''}${litTag}.`);
+      const scDisp = (card.lit && scVal > sc) ? `${sc} -> ${scVal}` : `${scVal}`;
+      parts.push(`Apply ${scDisp} Scorch${card.target === 'all' ? ' ALL' : ''}.`);
     }
     if (card.scorchAll) {
       const sc = card.scorchAll + (this.hasRelic(combat, 'sulfur_press') ? 2 : 0);
@@ -166,6 +168,43 @@ class StrikerMechanicEngine {
 
     if (parts.length <= 2) return parts;
     return [parts[0], parts.slice(1, 3).join(' ')];
+  }
+
+  computeCardTag(combat, card, targetEnemy) {
+    if (!combat || !card || combat.isDraftPreview) return null;
+    const notches = combat.strikerNotches || 0;
+    const litCount = this.countLitInHand(combat);
+
+    if (card.isFlare) {
+      const dmg = this.computeCardDamage(combat, card, targetEnemy) * (card.hits || 1);
+      if (targetEnemy && dmg - (targetEnemy.block || 0) >= targetEnemy.hp) {
+        return { text: `${dmg} vs VULN · LETHAL!`, fill: '#FFE470', textColor: '#181412' };
+      }
+      return { text: `CASHES ${notches} NOTCHES (+${this.flareBonus(combat)})`, fill: '#EBB428', textColor: '#181412' };
+    }
+    if (card.notch && notches + card.notch >= this.MAX_NOTCHES) {
+      return { text: 'TIPS TO 5/5 FLASHPOINT!', fill: '#E63D2A', textColor: '#FFFFFF' };
+    }
+    if (card.snuffLit && litCount > 0) {
+      const bonus = litCount * this.snuffBlockPerLit(combat);
+      return { text: `SNUFF ${litCount} LIT: +${bonus} BLK · SAFE!`, fill: '#1E647A', textColor: '#FFFFFF' };
+    }
+    if (card.lit) {
+      return { text: card.energyGain ? '+1 ENERGY · +50% LIT!' : 'FIRES AT +50% LIT!', fill: '#2A7256', textColor: '#FFFFFF' };
+    }
+    if (card.notch) {
+      return { text: `STRIKES -> ${Math.min(5, notches + card.notch)}/5 HOT!`, fill: '#B44224', textColor: '#FFFFFF' };
+    }
+    if (card.ignite) {
+      return { text: 'IGNITES HAND (+50% POWER)', fill: '#D88218', textColor: '#181412' };
+    }
+    if (card.retain) {
+      return { text: 'RETAINED BETWEEN TURNS', fill: '#1E4C7A', textColor: '#FFFFFF' };
+    }
+    if (card.exhaust) {
+      return { text: 'EXHAUSTS AFTER PLAY', fill: '#4B453F', textColor: '#FFFFFF' };
+    }
+    return null;
   }
 }
 

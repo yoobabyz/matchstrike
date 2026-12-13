@@ -592,6 +592,7 @@ class RunController {
     combat.enemies[0].hp = 44;
     combat.enemies[0].scorch = 4;
     combat.enemies[0].vuln = 2;
+    combat.enemies[0].recoil = 8;
     combat.enemies[1].hp = 52;
     combat.enemies[1].block = 6;
     combat.enemies[1].plated = 3;
@@ -601,18 +602,32 @@ class RunController {
       { ...CombatSystem.makeCardInstance('tin_buckler', false), lit: true },
       CombatSystem.makeCardInstance('phosphor_flare', false),
       { ...CombatSystem.makeCardInstance('bellows_draft', false), lit: true },
-      CombatSystem.makeCardInstance('sulfur_spark', false),
+      CombatSystem.makeCardInstance('copper_snuffer', false),
     ];
     combat.drawPile = run.deck.slice(0, 14).map((c) => CombatSystem.makeCardInstance(c.id, c.upgraded));
     combat.discardPile = run.deck.slice(14, 22).map((c) => CombatSystem.makeCardInstance(c.id, c.upgraded));
+    combat.exhaustPile = [
+      CombatSystem.makeCardInstance('ash_clinker', false),
+      CombatSystem.makeCardInstance('matchbox_bomb', false),
+    ];
     combat.selectedCardIndex = 2;
     combat.selectedEnemyIndex = 0;
-    combat.lastLog = 'LAST PLAY: Striker Slash → -9 DMG · +1 Notch (4/5 HOT!)';
+    combat.lastLog = null;
+    combat.lastCastEffect = {
+      cardLabel: 'SLASH+',
+      x1: 312,
+      y1: 242,
+      x2: 744,
+      y2: 266,
+      dmgText: '-18',
+      subText: '+1 NOTCH · 4/5 HOT!',
+      ttl: 1.0,
+    };
     combat.sparks = [
-      { x: 332, y: 222, len: 10, w: 3, angle: -0.4, color: PALETTE.ochreLight },
-      { x: 364, y: 204, len: 9, w: 2.5, angle: -0.5, color: PALETTE.vermilionBright },
-      { x: 812, y: 256, len: 8, w: 2.6, angle: -0.8, color: PALETTE.amberGlow },
-      { x: 1094, y: 218, len: 8, w: 2.4, angle: -0.3, color: PALETTE.ochreLight },
+      { x: 358, y: 212, len: 11, w: 3.2, angle: -0.35, color: PALETTE.ochreLight },
+      { x: 672, y: 224, len: 10, w: 3, angle: -0.4, color: PALETTE.vermilionBright },
+      { x: 782, y: 214, len: 9, w: 2.8, angle: -0.8, color: PALETTE.ochreLight },
+      { x: 668, y: 318, len: 9, w: 2.6, angle: 0.6, color: PALETTE.amberGlow },
     ];
 
     run.combat = combat;

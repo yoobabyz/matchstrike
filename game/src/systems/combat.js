@@ -445,6 +445,19 @@ class CombatEngine {
       }
       if (totalLanded > combat.bestSingleHit) combat.bestSingleHit = totalLanded;
       combat.hero.lunge = 18;
+      if (targets.length > 0) {
+        const hitFoe = targets[0];
+        combat.lastCastEffect = {
+          cardLabel: card.upgraded ? `${card.name.toUpperCase()}+` : card.name.toUpperCase(),
+          x1: combat.hero.x + 114,
+          y1: combat.hero.y - 46,
+          x2: hitFoe.x - 52,
+          y2: hitFoe.y - 18,
+          dmgText: `-${totalLanded}`,
+          subText: isFlare ? 'PHOSPHOR FLARE!' : card.notch ? `+${card.notch} NOTCH · ${Math.min(5, combat.strikerNotches + card.notch)}/5 HOT!` : 'DIRECT STRIKE!',
+          ttl: 0.72,
+        };
+      }
       combat.attacksPlayed += 1;
       if (StrikerMechanic.hasRelic(combat, 'press_counter') && combat.attacksPlayed % 3 === 0) {
         this.advanceStrikerNotch(combat, 1);
@@ -631,6 +644,10 @@ class CombatEngine {
     if (!combat) return;
     if (combat.hero.lunge > 0) combat.hero.lunge = Math.max(0, combat.hero.lunge - dt * 52);
     if (combat.shakeTime > 0) combat.shakeTime = Math.max(0, combat.shakeTime - dt);
+    if (combat.lastCastEffect) {
+      combat.lastCastEffect.ttl -= dt;
+      if (combat.lastCastEffect.ttl <= 0) combat.lastCastEffect = null;
+    }
     for (const foe of combat.enemies) {
       if (foe.recoil > 0) foe.recoil = Math.max(0, foe.recoil - dt * 45);
     }
